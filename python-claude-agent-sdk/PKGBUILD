@@ -1,0 +1,32 @@
+# Maintainer: zebus3d
+# SDK de Python de Claude Code (lo usa Forja). Sin el CLI incluido en las ruedas de PyPI (~160 MB):
+# usa el «claude» instalado en el sistema.
+pkgname=python-claude-agent-sdk
+_name=claude_agent_sdk
+pkgver=0.2.184
+pkgrel=1
+pkgdesc="Python SDK for Claude Agent (Claude Code)"
+arch=('any')
+url="https://github.com/anthropics/claude-agent-sdk-python"
+license=('MIT')
+depends=('python' 'python-anyio' 'python-jsonschema' 'python-mcp' 'python-sniffio')
+optdepends=('claude-code: el CLI de Claude Code (o instálalo con el instalador oficial)')
+source=("https://files.pythonhosted.org/packages/source/c/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('f76d069f835f1b101e4134f7a5e3c23a081e7e626fc072187ea1ec03dfb673a3')
+
+package() {
+    cd "$_name-$pkgver"
+    # Es Python puro: se copia el paquete y se escribe su dist-info a mano, sin hatchling.
+    local site
+    site="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+    install -d "$pkgdir$site"
+    cp -r "src/$_name" "$pkgdir$site/"
+    rm -rf "$pkgdir$site/$_name/_bundled"
+    local info="$pkgdir$site/$_name-$pkgver.dist-info"
+    install -d "$info"
+    printf 'Metadata-Version: 2.1\nName: claude-agent-sdk\nVersion: %s\nRequires-Dist: anyio>=4.0.0\nRequires-Dist: jsonschema>=4.20.0\nRequires-Dist: mcp<3.0.0,>=1.23.0\nRequires-Dist: sniffio>=1.0.0\n' \
+        "$pkgver" > "$info/METADATA"
+    printf 'pacman\n' > "$info/INSTALLER"
+    python -m compileall -q -d "$site" "$pkgdir$site/$_name"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=WPS Radar
+GenericName=Auditoría Wi-Fi
+Comment=Comprueba si tus redes Wi-Fi son vulnerables por WPS
+Exec=wpsradar
+Icon=network-wireless
+Terminal=false
+Categories=Network;Security;
+Keywords=wifi;wps;seguridad;auditoría;reaver;
+StartupWMClass=wpsradar

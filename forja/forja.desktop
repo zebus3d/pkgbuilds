@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Forja
+GenericName=Desarrollo de addons de Blender con Claude
+Comment=Chat con Claude Code, Blender, Git, memoria y editor en una sola ventana
+Exec=forja
+Icon=forja
+Terminal=false
+Categories=Development;IDE;
+Keywords=claude;blender;addon;ai;git;
+StartupWMClass=forja
+StartupNotify=true

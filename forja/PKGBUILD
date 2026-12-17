@@ -1,0 +1,33 @@
+# Maintainer: zebus3d
+pkgname=forja
+pkgver=r251.661501e
+pkgrel=1
+pkgdesc="Desarrollo de addons de Blender con Claude Code: chat, Blender, Git, memoria y editor"
+arch=('any')
+url="https://github.com/zebus3d/forja"
+license=('LicenseRef-custom')
+depends=('python' 'pyside6' 'python-qasync' 'python-claude-agent-sdk' 'python-markdown-it-py'
+         'python-pygments' 'python-watchdog' 'ruff' 'python-pyte')
+optdepends=('blender: el Blender que se maneja desde Forja'
+            'git: repositorios de los addons')
+makedepends=('git')
+source=("$pkgname::git+ssh://git@github.com/zebus3d/forja.git" "$pkgname.desktop")
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+    cd "$pkgname"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+    cd "$pkgname"
+    # forja/ y packaging/ juntos: la app busca su icono en ../packaging desde su paquete.
+    install -d "$pkgdir/usr/share/$pkgname"
+    cp -r forja packaging "$pkgdir/usr/share/$pkgname/"
+    find "$pkgdir/usr/share/$pkgname" -name __pycache__ -prune -exec rm -rf {} +
+    python -m compileall -q -d "/usr/share/$pkgname" "$pkgdir/usr/share/$pkgname"
+    printf '#!/bin/sh\nexport PYTHONPATH="/usr/share/%s${PYTHONPATH:+:$PYTHONPATH}"\nexec /usr/bin/python3 -m %s "$@"\n' \
+        "$pkgname" "$pkgname" | install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname"
+    install -Dm644 "$srcdir/$pkgname.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
+    install -Dm644 packaging/forja.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+}

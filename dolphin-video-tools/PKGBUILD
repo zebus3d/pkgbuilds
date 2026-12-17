@@ -1,0 +1,45 @@
+# Maintainer: zebus3d
+pkgname=dolphin-video-tools
+pkgver=r215.2f35594
+pkgrel=1
+pkgdesc="Menús de clic derecho de Dolphin para vídeo e imágenes con ffmpeg, y el visor de secuencias seqview"
+arch=('any')
+url="https://github.com/zebus3d/dolphin-video-tools"
+license=('LicenseRef-custom')
+depends=('dolphin' 'ffmpeg' 'kdialog' 'qt6-tools' 'python' 'pyside6' 'python-numpy')
+optdepends=('vulkan-icd-loader: escalado y limpieza con IA en la gráfica (seqview)')
+makedepends=('git')
+source=("$pkgname::git+ssh://git@github.com/zebus3d/dolphin-video-tools.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$pkgname"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+    cd "$pkgname"
+    # bin/, models/ e icons/ juntos en /usr/lib: seqview busca los modelos y los iconos de sus
+    # herramientas en ../models y ../icons desde su propia carpeta.
+    local lib="/usr/lib/$pkgname"
+    install -d "$pkgdir$lib/bin" "$pkgdir$lib/models" "$pkgdir$lib/icons/seqview-tools" "$pkgdir/usr/bin"
+    install -m755 bin/dolphin-ffmpeg bin/dolphin-clean bin/seqview "$pkgdir$lib/bin/"
+    install -m644 bin/seqview_*.py "$pkgdir$lib/bin/"
+    install -m644 models/* "$pkgdir$lib/models/"
+    install -m644 icons/seqview-tools/*.svg "$pkgdir$lib/icons/seqview-tools/"
+    for b in dolphin-ffmpeg dolphin-clean seqview; do
+        ln -s "$lib/bin/$b" "$pkgdir/usr/bin/$b"
+    done
+
+    install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/scalable/apps" icons/*.svg
+
+    # Plasma 6 solo carga los service menus que son ejecutables.
+    local fill=(-e "s|@BIN@|/usr/bin/dolphin-ffmpeg|g" -e "s|@SEQVIEW@|/usr/bin/seqview|g"
+                -e "s|@DOLPHIN_CLEAN@|/usr/bin/dolphin-clean|g")
+    for f in servicemenus/*.desktop; do
+        sed "${fill[@]}" "$f" | install -Dm755 /dev/stdin "$pkgdir/usr/share/kio/servicemenus/$(basename "$f")"
+    done
+    sed "${fill[@]}" applications/seqview.desktop |
+        install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/seqview.desktop"
+    install -Dm644 mime/seqview.xml "$pkgdir/usr/share/mime/packages/seqview.xml"
+}

@@ -1,0 +1,53 @@
+# Maintainer: zebus3d
+# Dos paquetes de una receta:
+#   myprinter     la app (con el encuadre por caras, que es pequeño)
+#   myprinter-ia  opcional: ampliar fotos con IA (modelos MoSR + motor ncnn, ~30 MB)
+# La «IA de alta calidad» (FLUX, varios GB) no va en ningún paquete: la instala cada usuario
+# desde la propia app si tiene una NVIDIA de 8 GB.
+pkgbase=myprinter
+pkgname=(myprinter myprinter-ia)
+pkgver=r7.23cb22e
+pkgrel=2
+pkgdesc="Imprimir fotos a medida, varias por hoja y con textos"
+arch=('x86_64')
+url="https://github.com/zebus3d/myprinter"
+license=('LicenseRef-custom')
+makedepends=('git' 'python')
+_ncnn=1.0.20261020
+source=("$pkgbase::git+ssh://git@github.com/zebus3d/myprinter.git" "$pkgbase.desktop"
+        "https://files.pythonhosted.org/packages/0f/e7/b6c799add0251fc1f17b8d56902d8604de529f10cf6c1d2dab174e0704db/ncnn-$_ncnn-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl")
+noextract=("ncnn-$_ncnn-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl")
+sha256sums=('SKIP' 'SKIP' '0218716b96ed958dbb49aefb206742eb9c01dd2e10c914f780a62f07917e16ae')
+
+pkgver() {
+    cd "$pkgbase"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package_myprinter() {
+    arch=('any')
+    depends=('python' 'pyside6' 'python-opencv' 'python-numpy')
+    optdepends=('myprinter-ia: ampliar fotos pequeñas con IA para imprimirlas grandes')
+    cd "$pkgbase"
+    install -d "$pkgdir/usr/share/$pkgname"
+    cp -r src data "$pkgdir/usr/share/$pkgname/"
+    find "$pkgdir/usr/share/$pkgname" -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$pkgdir/usr/share/$pkgname/src/myprinter/models/"mosr_*     # → myprinter-ia
+    python -m compileall -q -d "/usr/share/$pkgname" "$pkgdir/usr/share/$pkgname"
+    # /usr/share/myprinter/ia solo existe si está instalado myprinter-ia.
+    printf '#!/bin/sh\nexport PYTHONPATH="/usr/share/myprinter/src:/usr/share/myprinter/ia${PYTHONPATH:+:$PYTHONPATH}"\nexec /usr/bin/python3 -m myprinter "$@"\n' |
+        install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname"
+    install -Dm644 "$srcdir/$pkgname.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
+    install -Dm644 data/myprinter.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+}
+
+package_myprinter-ia() {
+    pkgdesc="MyPrinter: ampliar fotos con IA (modelos MoSR y motor ncnn)"
+    depends=("myprinter=$pkgver" 'python-numpy' 'vulkan-icd-loader')
+    cd "$pkgbase"
+    install -Dm644 -t "$pkgdir/usr/share/myprinter/src/myprinter/models" src/myprinter/models/mosr_*
+    # El motor ncnn no está en los repos de Arch: va su rueda oficial de PyPI, aparte de la app.
+    install -d "$pkgdir/usr/share/myprinter/ia"
+    python -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' \
+        "$srcdir/${noextract[0]}" "$pkgdir/usr/share/myprinter/ia"
+}

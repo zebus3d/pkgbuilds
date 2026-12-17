@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=MyPrinter
+GenericName=Imprimir fotos
+Comment=Imprimir fotos a medida, varias por hoja y con textos
+Exec=myprinter %F
+Icon=myprinter
+Terminal=false
+StartupNotify=true
+StartupWMClass=myprinter
+Categories=Graphics;Photography;
+Keywords=foto;imprimir;marco;carné;print;photo;
+MimeType=image/jpeg;image/png;image/webp;image/tiff;image/bmp;

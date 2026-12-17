@@ -1,0 +1,49 @@
+# pkgbuilds
+
+Recetas de paquete de Arch (PKGBUILD) de mis programas, para instalarlos con pacman y
+meterlos en mi distro con [isobuilder](https://github.com/zebus3d/isobuilder).
+
+| Paquete | Qué es |
+|---|---|
+| `forja` | Desarrollo de addons de Blender con Claude Code |
+| `python-claude-agent-sdk` | Librería de Forja (no está en los repos de Arch) |
+| `butaca` | Series y películas, con reproductor y envío a la tele |
+| `atalaya` | Auditoría de seguridad: procesos, red y autoarranque |
+| `myprinter` | Imprimir fotos a medida |
+| `myprinter-ia` | Opcional: ampliar fotos con IA (~26 MB) |
+| `wpsradar` | Auditoría WPS de tus propias redes Wi-Fi |
+| `dolphin-video-tools` | Menús de clic derecho de Dolphin para vídeo, y el visor seqview |
+| `flextile` | Script de KWin de mosaico automático (activar con `flextile-setup install`) |
+| `mmd-viewer` | Visor de Markdown como la vista previa de VS Code |
+
+Cada receta coge el código de la rama `main` de GitHub (lo último que se haya subido), no
+de las carpetas locales.
+
+## Instalar uno
+
+```bash
+cd forja && makepkg -si
+```
+
+## Compilarlos todos como repositorio de pacman
+
+```bash
+./build-all.sh            # o solo algunos: ./build-all.sh forja butaca
+```
+
+Deja los paquetes en `repo/`. Añade una vez al final de `/etc/pacman.conf`:
+
+```ini
+[zebus3d]
+SigLevel = Optional TrustAll
+Server = file:///home/zebus3d/github/pkgbuilds/repo
+```
+
+y desde entonces: `sudo pacman -Sy forja butaca …`. Al volver a ejecutar `./build-all.sh`,
+`sudo pacman -Syu` los actualiza.
+
+## En la ISO
+
+En isobuilder, paso «Avanzado» → «Tus propios programas» → «Añadir carpeta…» y elige esta
+carpeta: se añaden todas las recetas. Al crear la ISO se compilan, van dentro y el instalador
+los ofrece en «Mis programas», marcados de serie (`myprinter-ia`, desmarcado).

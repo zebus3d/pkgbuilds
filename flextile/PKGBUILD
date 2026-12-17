@@ -1,0 +1,33 @@
+# Maintainer: zebus3d
+pkgname=flextile
+pkgver=r4.5a2ebbf
+pkgrel=1
+pkgdesc="Script de KWin: mosaico automático que se enciende y apaga por escritorio (Meta+F)"
+arch=('any')
+url="https://github.com/zebus3d/flextile"
+license=('GPL-3.0-or-later')
+depends=('kwin' 'python' 'kpackage' 'kconfig' 'glib2')
+makedepends=('git')
+source=("$pkgname::git+https://github.com/zebus3d/flextile.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$pkgname"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+    cd "$pkgname"
+    # El script de KWin, para todos los usuarios: aparece en Preferencias del sistema →
+    # Gestión de ventanas → Scripts de KWin, listo para activar.
+    install -d "$pkgdir/usr/share/kwin/scripts/$pkgname"
+    cp -r package/. "$pkgdir/usr/share/kwin/scripts/$pkgname/"
+
+    # «flextile-setup install» lo activa y le da sus atajos de teclado (por usuario), guardando
+    # los atajos de antes; «flextile-setup uninstall» los devuelve.
+    install -Dm644 tools/setup.py "$pkgdir/usr/share/$pkgname/tools/setup.py"
+    ln -s "/usr/share/kwin/scripts/$pkgname" "$pkgdir/usr/share/$pkgname/package"
+    printf '#!/bin/sh\nexec /usr/bin/python3 /usr/share/flextile/tools/setup.py "$@"\n' |
+        install -Dm755 /dev/stdin "$pkgdir/usr/bin/flextile-setup"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

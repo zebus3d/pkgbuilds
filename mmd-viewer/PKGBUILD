@@ -1,0 +1,41 @@
+# Maintainer: zebus3d
+pkgname=mmd-viewer
+pkgver=0.1.0.r0.g08e5a8e
+pkgrel=1
+pkgdesc="Visor de Markdown que se ve igual que la vista previa de VS Code (KaTeX, Mermaid, PDF)"
+arch=('x86_64')
+url="https://github.com/homeless3d/mmd-viewer"
+license=('MIT')
+depends=('qt6-base' 'qt6-webengine' 'hicolor-icon-theme')
+makedepends=('git' 'cargo' 'pkgconf')
+source=("$pkgname::git+https://github.com/homeless3d/mmd-viewer.git")
+sha256sums=('SKIP')
+options=('!lto')
+
+_id=io.github.mmdviewer.MmdViewer
+
+pkgver() {
+    cd "$pkgname"
+    git describe --long --tags --abbrev=7 | sed 's/^v//; s/\([^-]*-g\)/r\1/; s/-/./g'
+}
+
+prepare() {
+    cd "$pkgname"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "$pkgname"
+    export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+    cargo build --frozen --release
+}
+
+package() {
+    cd "$pkgname"
+    install -Dm755 target/release/mmd-viewer "$pkgdir/usr/bin/mmd-viewer"
+    install -Dm644 "assets/desktop/$_id.desktop" "$pkgdir/usr/share/applications/$_id.desktop"
+    install -Dm644 "assets/desktop/$_id.metainfo.xml" "$pkgdir/usr/share/metainfo/$_id.metainfo.xml"
+    install -Dm644 "assets/icons/$_id.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_id.svg"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

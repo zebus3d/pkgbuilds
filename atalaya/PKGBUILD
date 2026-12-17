@@ -1,0 +1,33 @@
+# Maintainer: zebus3d
+pkgname=atalaya
+pkgver=r16.80e14ad
+pkgrel=1
+pkgdesc="Auditoría de seguridad: procesos, red y autoarranque en busca de actividad sospechosa"
+arch=('any')
+url="https://github.com/zebus3d/atalaya"
+license=('LicenseRef-custom')
+depends=('python' 'pyside6' 'python-psutil' 'python-pygments' 'polkit')
+optdepends=('rizin: desensamblar binarios sospechosos'
+            'rz-ghidra: decompilar binarios sospechosos')
+makedepends=('git')
+source=("$pkgname::git+ssh://git@github.com/zebus3d/atalaya.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$pkgname"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+    cd "$pkgname"
+    # src/ y data/ juntos: la app busca el icono en ../../data desde su paquete.
+    install -d "$pkgdir/usr/share/$pkgname"
+    cp -r src data "$pkgdir/usr/share/$pkgname/"
+    find "$pkgdir/usr/share/$pkgname" -name __pycache__ -prune -exec rm -rf {} +
+    python -m compileall -q -d "/usr/share/$pkgname" "$pkgdir/usr/share/$pkgname"
+    printf '#!/bin/sh\nexport PYTHONPATH="/usr/share/%s/src${PYTHONPATH:+:$PYTHONPATH}"\nexec /usr/bin/python3 -m %s "$@"\n' \
+        "$pkgname" "$pkgname" | install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname"
+    sed 's|@RUN@|atalaya|' data/atalaya.desktop.in |
+        install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$pkgname.desktop"
+    install -Dm644 data/atalaya.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+}

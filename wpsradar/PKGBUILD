@@ -1,0 +1,30 @@
+# Maintainer: zebus3d
+pkgname=wpsradar
+pkgver=r12.849c390
+pkgrel=1
+pkgdesc="Auditoría WPS de tus propias redes Wi-Fi"
+arch=('any')
+url="https://github.com/zebus3d/wpsradar"
+license=('LicenseRef-custom')
+depends=('python' 'pyside6' 'polkit' 'iw' 'iproute2' 'reaver' 'bully' 'pixiewps'
+         'aircrack-ng' 'hashcat')
+makedepends=('git')
+source=("$pkgname::git+ssh://git@github.com/zebus3d/wpsradar.git" "$pkgname.desktop")
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+    cd "$pkgname"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+    cd "$pkgname"
+    # Los ayudantes de root (rootd.py) se lanzan con pkexec desde aquí: carpeta de root, no de $HOME.
+    install -d "$pkgdir/usr/share/$pkgname"
+    cp -r wpsradar "$pkgdir/usr/share/$pkgname/"
+    find "$pkgdir/usr/share/$pkgname" -name __pycache__ -prune -exec rm -rf {} +
+    python -m compileall -q -d "/usr/share/$pkgname" "$pkgdir/usr/share/$pkgname"
+    printf '#!/bin/sh\nexport PYTHONPATH="/usr/share/%s${PYTHONPATH:+:$PYTHONPATH}"\nexec /usr/bin/python3 -m %s "$@"\n' \
+        "$pkgname" "$pkgname" | install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname"
+    install -Dm644 "$srcdir/$pkgname.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
+}

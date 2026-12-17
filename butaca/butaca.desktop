@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Butaca
+GenericName=Series y películas
+Comment=Tus series y películas ordenadas, con reproductor y envío a la tele
+Exec=butaca
+Icon=butaca
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=series;películas;vídeo;video;chromecast;netflix;
+StartupWMClass=butaca

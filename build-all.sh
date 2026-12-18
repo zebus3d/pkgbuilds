@@ -4,13 +4,8 @@
 #   ./build-all.sh              compila todo lo que haya cambiado
 #   ./build-all.sh forja        solo ese (o varios)
 #
-# Después, para instalar con pacman, añade una vez a /etc/pacman.conf (al final):
-#
-#   [zebus3d]
-#   SigLevel = Optional TrustAll
-#   Server = file:///home/zebus3d/github/pkgbuilds/repo
-#
-# y ya puedes hacer:  sudo pacman -Sy forja butaca …   (y se actualizan con -Syu)
+# Para instalar uno de ellos en este equipo:  sudo pacman -U repo/forja-*.pkg.tar.zst
+# (La base de datos se llama zebus3d-local para no chocar con el repo público [zebus3d].)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$here/repo"
@@ -38,6 +33,6 @@ done
 
 # Rehace la base de datos del repo con lo que hay.
 cd "$repo"
-rm -f zebus3d.db* zebus3d.files*
-repo-add -q zebus3d.db.tar.zst ./*.pkg.tar.zst
+rm -f zebus3d.db* zebus3d.files* zebus3d-local.db* zebus3d-local.files*
+repo-add -q zebus3d-local.db.tar.zst ./*.pkg.tar.zst
 echo "Listo: $(ls ./*.pkg.tar.zst | wc -l) paquetes en $repo"

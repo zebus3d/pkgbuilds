@@ -3,7 +3,8 @@
 # de este repo de GitHub. Los sistemas que lo tengan en /etc/pacman.conf los actualizan con
 # pacman -Syu.
 #
-#   ./publish.sh              compila los públicos y los sube
+#   ./publish.sh              compila todos los públicos y los sube
+#   ./publish.sh butaca       compila solo ese (o varios) y sube todos los públicos
 #   ./publish.sh --no-build   sube lo que ya haya en ./repo, sin compilar
 #
 # Forja, python-claude-agent-sdk y wpsradar NO se publican nunca: van solo en las ISOs propias.
@@ -23,7 +24,16 @@ for tool in gpg gh repo-add; do
 done
 gpg --list-secret-keys "$key" >/dev/null 2>&1 || { echo "No está la clave de firma $key." >&2; exit 1; }
 
-[ "${1:-}" = "--no-build" ] || "$here/build-all.sh" "${public[@]}"
+if [ "${1:-}" = "--no-build" ]; then
+    :
+elif [ $# -gt 0 ]; then
+    for p in "$@"; do
+        [[ " ${public[*]} " == *" $p "* ]] || { echo "«$p» no es público (lista public de publish.sh)." >&2; exit 1; }
+    done
+    "$here/build-all.sh" "$@"
+else
+    "$here/build-all.sh" "${public[@]}"
+fi
 
 # Solo los paquetes públicos, en una carpeta aparte con su propia base de datos.
 rm -rf "$stage"; mkdir -p "$stage"
@@ -34,7 +44,7 @@ for p in "${public[@]}"; do
         for f in "$repo/$n"-r[0-9]*.pkg.tar.zst "$repo/$n"-[0-9]*.pkg.tar.zst; do
             [ -f "$f" ] && cp "$f" "$stage/" && found=1
         done
-        [ $found = 1 ] || { echo "No está compilado «$n»: quita --no-build." >&2; exit 1; }
+        [ $found = 1 ] || { echo "No está compilado «$n» en repo/: ejecuta ./publish.sh sin nombres (compila todos)." >&2; exit 1; }
     done
 done
 

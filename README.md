@@ -3,6 +3,11 @@
 Recetas de paquete de Arch (PKGBUILD) de mis programas, para instalarlos con pacman y
 meterlos en mi distro con [isobuilder](https://github.com/zebus3d/isobuilder).
 
+> **No borres esta carpeta.** De aquí salen los programas propios de la ISO de ThunderOS:
+> isobuilder la tiene elegida en «Programas» y compila estas recetas al crear la ISO. Si la
+> borras de `~/github`, se recupera con `git clone git@github.com:zebus3d/pkgbuilds.git`
+> (el repo es privado).
+
 | Paquete | Qué es |
 |---|---|
 | `forja` | Desarrollo de addons de Blender con Claude Code |

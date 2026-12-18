@@ -44,6 +44,7 @@ y desde entonces: `sudo pacman -Sy forja butaca …`. Al volver a ejecutar `./bu
 
 ## En la ISO
 
-En isobuilder, paso «Avanzado» → «Tus propios programas» → «Añadir carpeta…» y elige esta
-carpeta: se añaden todas las recetas. Al crear la ISO se compilan, van dentro y el instalador
-los ofrece en «Mis programas», marcados de serie (`myprinter-ia`, desmarcado).
+En isobuilder, paso «Programas» → «Tus programas» → «Elegir carpeta…» y elige esta carpeta:
+salen todas las recetas, cada una con dos casillas: «En la ISO» (se compila y va dentro) y
+«Marcado de serie» (sale marcado en el instalador). `python-claude-agent-sdk` no sale en la
+lista: entra sola si va Forja, que la necesita. `myprinter-ia` siempre sale desmarcado.
